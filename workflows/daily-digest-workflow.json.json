@@ -1,0 +1,147 @@
+{
+  "name": "Daily Lead Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "dcdada36-dbcb-4c15-af74-14aaacef4c6c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U",
+          "mode": "list",
+          "cachedResultName": "Lead Support Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6a0c57c4-b41d-49e6-8599-79960f754ad6",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GWlNtRgmUtbP0eMz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const leads = items.map(item => item.json);\n\nconst urgencyCount = {};\nconst productCount = {};\n\nfor (const lead of leads) {\n  const urgency = lead.urgency || \"unknown\";\n  const product = lead.product || \"unknown\";\n\n  urgencyCount[urgency] = (urgencyCount[urgency] || 0) + 1;\n  productCount[product] = (productCount[product] || 0) + 1;\n}\n\nconst recentLeads = leads.slice(-5).reverse();\n\nlet digest = `DAILY LEAD DIGEST\\n\\n`;\n\ndigest += `Leads by Urgency:\\n`;\nfor (const key in urgencyCount) {\n  digest += `- ${key}: ${urgencyCount[key]}\\n`;\n}\n\ndigest += `\\nLeads by Product:\\n`;\nfor (const key in productCount) {\n  digest += `- ${key}: ${productCount[key]}\\n`;\n}\n\ndigest += `\\nTop 5 Recent Leads:\\n`;\n\nrecentLeads.forEach((lead, index) => {\n  digest += `\\n${index + 1}. ${lead.name} | ${lead.product} | ${lead.urgency}`;\n});\n\nreturn [\n  {\n    json: {\n      digest\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "9eb0526c-abb4-4eb3-aafc-9eb743eca33d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B4SU4LGP8",
+          "mode": "list",
+          "cachedResultName": "alerts"
+        },
+        "text": "={{ $json.digest }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "74d8899b-c456-43e0-8661-c09d8b0c847c",
+      "name": "Send a message",
+      "webhookId": "6186443d-dfe0-45cf-9bc1-8b25b4821b65",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "oMKfIYMuZq90y3iC",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c0c5be48-8ca1-4cb6-9ce3-546dbda40e9a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ae08754eb94f02468aebdcb313bdc1f3df7b011d21ec94b2511779acabb8745"
+  },
+  "id": "18ZyFPbk1WPsclhg",
+  "tags": []
+}

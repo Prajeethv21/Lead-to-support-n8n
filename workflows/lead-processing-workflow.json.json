@@ -1,0 +1,793 @@
+{
+  "name": "Leadsupport",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-support",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cc22c77a-c7f2-469e-a4f2-bbca4c215417",
+      "name": "Webhook",
+      "webhookId": "9a3d7e74-096b-4fae-a634-137f9120f609"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "bcb799d7-72ec-4723-b96c-a7d76ac6cc63",
+              "leftValue": "={{ $json.body.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8806e943-e7b1-4eae-964d-966698b6e04d",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "85dd11ee-1076-489d-9a4c-deca94cebdfc",
+              "leftValue": "={{ $json.body.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5f78d744-194a-429c-ba22-1c7074048a82",
+              "leftValue": "={{ $json.body.message.toLowerCase() }}",
+              "rightValue": "crypto",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d7dc6c29-80cf-44d5-94c3-13656c4d3982",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c57a2cc0-5f57-489c-9eba-b41d22286c3c",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "615acefc-4a0c-44ab-8c86-ab0c9fdc6758",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "ee4c7908-5f7e-4c65-af6f-9819f126673e",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "e065d8e2-8641-4dd6-9a06-cb956f929494",
+              "name": "urgency",
+              "value": "={{ $json.body.urgency }}",
+              "type": "string"
+            },
+            {
+              "id": "9fb816b6-e64a-41b8-afe7-92e0b74cfd74",
+              "name": "company",
+              "value": "={{ $json.body.company || $json.body.email.split('@')[1].split('.')[0] }}",
+              "type": "string"
+            },
+            {
+              "id": "576e6157-8a0c-4c84-8406-e47bb709cfa7",
+              "name": "product",
+              "value": "={{ $json.body.product }}",
+              "type": "string"
+            },
+            {
+              "id": "9f8e1d79-c67e-4c47-84fc-7ce4235ac219",
+              "name": "company_enriched",
+              "value": "={{ $json.body.company || $json.body.email.split('@')[1].split('.')[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        -96
+      ],
+      "id": "95180fa2-bb73-40c5-bef7-15b2da48a067",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U",
+          "mode": "list",
+          "cachedResultName": "Lead Support Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company": "={{ $('Edit Fields').item.json.company }}",
+            "name": "={{ $('Edit Fields').item.json.name }}",
+            "email": "={{ $('Edit Fields').item.json.email }}",
+            "message": "={{ $('Edit Fields').item.json.message }}",
+            "urgency": "={{ $('Edit Fields').item.json.urgency }}",
+            "product": "={{ $('Edit Fields').item.json.product }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "urgency",
+              "displayName": "urgency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1536,
+        -96
+      ],
+      "id": "e9cc99f2-b637-46f7-a642-29f4fc8e0614",
+      "name": "Append row in sheet",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GWlNtRgmUtbP0eMz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U",
+          "mode": "list",
+          "cachedResultName": "Lead Support Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 654858031,
+          "mode": "list",
+          "cachedResultName": "Failed_Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit#gid=654858031"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "payload": "={{ JSON.stringify($json.body) }}",
+            "error_reason": "Invalid Details",
+            "created_at": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "payload",
+              "displayName": "payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "error_reason",
+              "displayName": "error_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "headers",
+              "displayName": "headers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "params",
+              "displayName": "params",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "query",
+              "displayName": "query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "webhookUrl",
+              "displayName": "webhookUrl",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "executionMode",
+              "displayName": "executionMode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        592,
+        32
+      ],
+      "id": "ca7ee369-5389-436d-94a6-c234e4e4bff9",
+      "name": "Append row in sheet1",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GWlNtRgmUtbP0eMz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B4SU4LGP8",
+          "mode": "list",
+          "cachedResultName": "alerts"
+        },
+        "text": "=🚨 New Lead Received  Name: {{ $json.name }} Email: {{ $json.email }} Company: {{ $json.company }} Urgency: {{ $json.urgency }} Product: {{ $json.product }} Message: {{ $json.message }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [
+        1744,
+        -96
+      ],
+      "id": "48860101-6c81-482d-89fd-0455d83b76e9",
+      "name": "Send a message",
+      "webhookId": "0da8a3fd-97d4-4b94-aaa2-130333b083a9",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "oMKfIYMuZq90y3iC",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "189aa67f-ba00-45ef-ad83-6c440b66dd22",
+              "leftValue": "={{ $('Edit Fields').item.json.urgency }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "64964814-86d8-40f4-8119-0fefff17a8b9",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1952,
+        -96
+      ],
+      "id": "2486f0f1-0bad-4fae-a4bf-eced0630e4fd",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "listId": "=6a0d898e5c7150a32d128bba",
+        "name": "=High Urgency - {{ $('Edit Fields').item.json.name }}",
+        "description": "=Name: {{ $('Edit Fields').item.json.name }}\n\nEmail: {{ $('Edit Fields').item.json.email }}\n\nCompany: {{ $('Edit Fields').item.json.company }}\n\nUrgency: {{ $('Edit Fields').item.json.urgency }}\n\nProduct: {{ $('Edit Fields').item.json.product }}\n\nMessage:\n{{ $('Edit Fields').item.json.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.trello",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        -192
+      ],
+      "id": "6d2ab0d6-8314-422c-92e4-e3f4543d8a97",
+      "name": "Create a card",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "trelloApi": {
+          "id": "oFsEEgeMMkaMP3Td",
+          "name": "Trello account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook').item.json.body.email }}",
+        "subject": "Lead Support Request Received",
+        "message": "=Hello {{ $('Webhook').item.json.body.name }},\n\nWe received your support request for {{ $('Webhook').item.json.body.product }}.\n\nOur team will contact you shortly.\n\nThanks,\nLead Support Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        0
+      ],
+      "id": "d24f7ea9-eeb7-41ac-80d4-6bfb722373da",
+      "name": "Send a message1",
+      "webhookId": "c52c9512-e11d-4249-8943-54729489c333",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "VMubROWP3rmYvM7j",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U",
+          "mode": "list",
+          "cachedResultName": "Lead Support Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LjAI44x0dMx-qsCOYEioO5zzUZdmmjNYX7BsLyYCb3U/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.body.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "85fbc66d-49a7-486b-a293-738c1f90346c",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GWlNtRgmUtbP0eMz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "534929c3-4835-4dfe-a574-358022c9c7af",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1328,
+        -96
+      ],
+      "id": "59754528-2fb2-47ca-a543-314a5136948a",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "errorMessage": "sopped"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        48
+      ],
+      "id": "2a267122-35f0-4a88-b3e0-168634d60ce6",
+      "name": "Stop and Error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6876786d-dfb1-4286-8750-bab09cca64bb",
+              "name": "error_reeason",
+              "value": "={{ !$json.body.email ? 'Missing email' : !$json.body.name ? 'Missing name' : !$json.body.message ? 'Missing message' : !$json.body.email.includes('@') ? 'Invalid email' : $json.body.message.toLowerCase().includes('casino') ? 'Spam detected' : 'Validation failed' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "13ab7e21-defd-4a74-b428-9a29a63275ec",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Create a card",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop and Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7a96404e-8f61-47ad-ad35-f23b08bf9cd4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ae08754eb94f02468aebdcb313bdc1f3df7b011d21ec94b2511779acabb8745"
+  },
+  "id": "5eApuocLILwbUo3t",
+  "tags": []
+}
